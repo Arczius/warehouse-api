@@ -2,7 +2,7 @@ name: Lint check the changes
 run-name: ${{ github.actor }} is linting their changes
 on:
   pull_request:
-    types: [opened, reopened]
+    types: [opened, reopened, synchronize]
 jobs:
   Lint-The-Project:
     runs-on: ubuntu-latest
