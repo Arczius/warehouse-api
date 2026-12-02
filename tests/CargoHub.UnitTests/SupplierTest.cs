@@ -1,4 +1,4 @@
-namespace CargoHub.UnitTests;
+﻿namespace CargoHub.UnitTests;
 
 using Moq;
 using Models.Suppliers;
