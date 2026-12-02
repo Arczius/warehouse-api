@@ -7,4 +7,5 @@ jobs:
   Lint-The-Project:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: dotnet format CargoHub.slnx --verify-no-changes
