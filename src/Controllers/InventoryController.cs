@@ -1,4 +1,4 @@
-﻿namespace CargoHub.Controller;
+﻿namespace CargoHub.Controllers;
 
 using CargoHub.Dtos.Warehouses;
 using CargoHub.Services.Warehouses;

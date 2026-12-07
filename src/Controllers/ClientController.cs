@@ -1,4 +1,4 @@
-﻿namespace CargoHub.Controller;
+﻿namespace CargoHub.Controllers;
 
 using CargoHub.Dtos.Clients;
 using CargoHub.Services.Clients;
