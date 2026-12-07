@@ -1,7 +1,7 @@
 ﻿namespace CargoHub.Controller;
 
-using CargoHub.Dtos.Orders;
-using CargoHub.Services.Orders;
+using CargoHub.Dtos.Clients;
+using CargoHub.Services.Clients;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
