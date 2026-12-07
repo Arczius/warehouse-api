@@ -1,8 +1,8 @@
+﻿namespace CargoHub.Controller;
+
 using CargoHub.Dtos.Suppliers;
 using CargoHub.Services.Suppliers;
 using Microsoft.AspNetCore.Mvc;
-
-namespace CargoHub.Controller;
 
 [ApiController]
 [Route("api/v2/Suppliers")]

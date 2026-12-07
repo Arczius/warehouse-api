@@ -1,8 +1,8 @@
+﻿namespace CargoHub.Controller;
+
 using CargoHub.Dtos.Warehouses;
 using CargoHub.Services.Warehouses;
 using Microsoft.AspNetCore.Mvc;
-
-namespace CargoHub.Controller;
 
 [ApiController]
 [Route("api/v2/Warehouses")]

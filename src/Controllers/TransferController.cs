@@ -1,8 +1,8 @@
+﻿namespace CargoHub.Controller;
+
 using CargoHub.Dtos.Transfers;
 using CargoHub.Services.Transfers;
 using Microsoft.AspNetCore.Mvc;
-
-namespace CargoHub.Controller;
 
 [ApiController]
 [Route("api/v2/Transfers")]
