@@ -2,6 +2,7 @@
 
 using Data;
 using RouteGroups;
+using Seeder;
 
 public class Program
 {
@@ -15,10 +16,13 @@ public class Program
         s_builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(s_builder.Configuration.GetConnectionString("DefaultConnection")));
         s_app = s_builder.Build();
         await RunMigrations();
+        await RunSeeder();
 
         ImplementOpenApi(s_app);
 
         s_app.UseHttpsRedirection();
+
+        s_app.MapGet("/health", () => Results.Ok());
 
         s_api = s_app.MapGroup("/api/v1");
 
@@ -53,5 +57,18 @@ public class Program
             .GetRequiredService<AppDbContext>();
 
         await db.Database.MigrateAsync();
+    }
+
+    private static async Task RunSeeder()
+    {
+        if (s_app == null)
+        {
+            return;
+        }
+        var scope = s_app.Services.CreateScope();
+        var db = scope.ServiceProvider
+            .GetRequiredService<AppDbContext>();
+
+        await JsonSeeder.SeedAsync(db, Path.Combine(AppContext.BaseDirectory, "JsonData"));
     }
 }
