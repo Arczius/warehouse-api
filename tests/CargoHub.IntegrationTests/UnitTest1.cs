@@ -1,4 +1,4 @@
-namespace CargoHub.IntegrationTests;
+﻿namespace CargoHub.IntegrationTests;
 
 public class UnitTest1
 {

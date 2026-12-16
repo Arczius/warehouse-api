@@ -6,6 +6,7 @@ public record WarehouseDTO
     public string Code { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public string Address { get; init; } = string.Empty;
+    public string City { get; init; } = string.Empty;
     public string ZipCode { get; init; } = string.Empty;
     public string Province { get; init; } = string.Empty;
     public string Country { get; init; } = string.Empty;
@@ -21,6 +22,7 @@ public record CreateWarehouseDTO
     public string Code { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public string Address { get; init; } = string.Empty;
+    public string City { get; init; } = string.Empty;
     public string ZipCode { get; init; } = string.Empty;
     public string Province { get; init; } = string.Empty;
     public string Country { get; init; } = string.Empty;
@@ -36,6 +38,7 @@ public record UpdateWarehouseDTO
     public string Code { get; init; } = string.Empty;
     public string Name { get; init; } = string.Empty;
     public string Address { get; init; } = string.Empty;
+    public string City { get; init; } = string.Empty;
     public string ZipCode { get; init; } = string.Empty;
     public string Province { get; init; } = string.Empty;
     public string Country { get; init; } = string.Empty;
