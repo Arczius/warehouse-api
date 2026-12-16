@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 
+using Models.Auth;
 using Models.Clients;
 using Models.Suppliers;
 using Models.Warehouses;
@@ -18,7 +19,53 @@ public static class JsonSeeder
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
     };
 
+    private record Permission(bool Get, bool Post, bool Put, bool Delete);
+
+    private record ApiKeyEntry(string ApiKey, string App, Dictionary<string, Permission> EndpointAccess);
+
     public static async Task SeedAsync(AppDbContext db, string directory)
+    {
+        await SeedApiKeysAsync(db, directory);
+        await SeedWarehouseAsync(db, directory);
+    }
+
+    public static async Task SeedApiKeysAsync(AppDbContext db, string directory)
+    {
+        if (await db.Set<User>().AnyAsync()) return;
+
+        await using var transaction = await db.Database.BeginTransactionAsync();
+
+        var json = await File.ReadAllTextAsync(Path.Combine(directory, "user.json"));
+        var apiKeys = JsonSerializer.Deserialize<List<ApiKeyEntry>>(json, Options)!;
+
+        db.AddRange(apiKeys.Select(entry => new User { ApiKey = entry.ApiKey, App = entry.App }));
+
+        var endpointNames = apiKeys
+            .SelectMany(entry => entry.EndpointAccess.Keys)
+            .Distinct()
+            .ToList();
+        db.AddRange(endpointNames.Select(n => new ApiEnd { Name = n }));
+        await db.SaveChangesAsync();
+
+        // a = ApiEnd
+        var endpointIds = await db.Set<ApiEnd>().ToDictionaryAsync(a => a.Name, a => a.Id);
+
+        var access = apiKeys.SelectMany(entry => entry.EndpointAccess.Select(kvp => new Access
+        {
+            UserId = entry.ApiKey,
+            ApiEndId = endpointIds[kvp.Key],
+            CanGet = kvp.Value.Get,
+            CanPost = kvp.Value.Post,
+            CanPut = kvp.Value.Put,
+            CanDelete = kvp.Value.Delete
+        }));
+        db.AddRange(access);
+
+        await db.SaveChangesAsync();
+        db.ChangeTracker.Clear();
+        await transaction.CommitAsync();
+    }
+    public static async Task SeedWarehouseAsync(AppDbContext db, string directory)
     {
         if (await db.Set<Client>().AnyAsync()) return;
 
@@ -50,6 +97,5 @@ public static class JsonSeeder
         db.AddRange(JsonSerializer.Deserialize<List<T>>(json, Options)!);
         await db.SaveChangesAsync();
         db.ChangeTracker.Clear();
-        Console.WriteLine("[SEED] ALL DATA SEEDED SUCCESSFULLY");
     }
 }
