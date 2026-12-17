@@ -47,8 +47,7 @@ public static class JsonSeeder
         db.AddRange(endpointNames.Select(n => new ApiEnd { Name = n }));
         await db.SaveChangesAsync();
 
-        // a = ApiEnd
-        var endpointIds = await db.Set<ApiEnd>().ToDictionaryAsync(a => a.Name, a => a.Id);
+        var endpointIds = await db.Set<ApiEnd>().ToDictionaryAsync(apiEnd => apiEnd.Name, apiEnd => apiEnd.Id);
 
         var access = apiKeys.SelectMany(entry => entry.EndpointAccess.Select(kvp => new Access
         {
