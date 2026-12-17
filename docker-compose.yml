@@ -26,6 +26,7 @@ services:
     environment:
       ConnectionStrings__DefaultConnection: "Host=db;Port=${DB_PORT:-5432};Database=${DB_NAME};Username=${DB_USERNAME:-john};Password=${DB_PASSWORD:-secret}"
       ASPNETCORE_ENVIRONMENT: ${ASP_ENVIRONMENT:-Development}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-Development}
     restart: unless-stopped
     depends_on:
       db:
