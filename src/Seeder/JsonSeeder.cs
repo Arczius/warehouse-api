@@ -1,7 +1,7 @@
 ﻿namespace CargoHub.Seeder;
 
 using System.Text.Json;
-
+using System.Text.Json.Serialization.Metadata;
 using Models.Auth;
 using Models.Clients;
 using Models.Suppliers;
@@ -16,7 +16,24 @@ public static class JsonSeeder
 {
     private static readonly JsonSerializerOptions Options = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver
+        {
+            Modifiers =
+            {
+                typeInfo =>
+                {
+                    if(typeInfo.Kind != JsonTypeInfoKind.Object) return;
+
+                    var idProperty = typeInfo.Properties.FirstOrDefault(p => p.Name == "id");
+
+                    if (idProperty is not null)
+                    {
+                        typeInfo.Properties.Remove(idProperty);
+                    }
+                }
+            }
+        }
     };
 
     private record Permission(bool Get, bool Post, bool Put, bool Delete);
