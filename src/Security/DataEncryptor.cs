@@ -1,6 +1,4 @@
-﻿using Microsoft.VisualBasic.CompilerServices;
-
-namespace CargoHub.Security;
+﻿namespace CargoHub.Security;
 
 using System.Security.Cryptography;
 using System.Text;

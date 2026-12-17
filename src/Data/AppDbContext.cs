@@ -1,8 +1,7 @@
-﻿using CargoHub.Security;
+﻿namespace CargoHub.Data;
+
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
-
-namespace CargoHub.Data;
-
+using Security;
 using Models.Auth;
 using Models.Orders;
 using Models.Warehouses;
