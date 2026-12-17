@@ -1,6 +1,7 @@
-﻿namespace CargoHub;
+namespace CargoHub;
 
 using Data;
+using Seeder;
 using CargoHub.Repositories;
 using CargoHub.Services.Clients;
 using CargoHub.Services.Orders;
@@ -9,9 +10,6 @@ using CargoHub.Services.Shipments;
 using CargoHub.Services.Suppliers;
 using CargoHub.Services.Transfers;
 using CargoHub.Services.Warehouses;
-using Data;
-using RouteGroups;
-using Seeder;
 
 public class Program
 {
@@ -46,9 +44,7 @@ public class Program
 
         s_app.MapGet("/health", () => Results.Ok());
 
-        s_api = s_app.MapGroup("/api/v1");
-
-        s_api.MapWarehouseGroup();
+        s_app.MapControllers();
 
         s_app.Run();
     }
