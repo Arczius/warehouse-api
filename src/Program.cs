@@ -1,4 +1,4 @@
-namespace CargoHub;
+﻿namespace CargoHub;
 
 using Data;
 using Seeder;
