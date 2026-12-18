@@ -26,10 +26,17 @@ services:
     environment:
       ConnectionStrings__DefaultConnection: "Host=db;Port=${DB_PORT:-5432};Database=${DB_NAME};Username=${DB_USERNAME:-john};Password=${DB_PASSWORD:-secret}"
       ASPNETCORE_ENVIRONMENT: ${ASP_ENVIRONMENT:-Development}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-Development}
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://localhost:8080/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 120
+      start_period: 20s
 
 volumes:
   postgres_data:
