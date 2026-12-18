@@ -11,7 +11,7 @@ public class SupplierIntegrationTests : IClassFixture<CargoHubFixture>
     private readonly HttpClient _client;
 
     public SupplierIntegrationTests(CargoHubFixture fixture) => _client = fixture.Client;
-    
+
     [Fact]
     public async Task CreateClient_ReturnsCreated()
     {
@@ -30,7 +30,7 @@ public class SupplierIntegrationTests : IClassFixture<CargoHubFixture>
         };
 
         var response = await _client.PostAsJsonAsync("/api/v2/Suppliers", dto, TestContext.Current.CancellationToken);
-        
+
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
         var created = await response.Content.ReadFromJsonAsync<SupplierDTO>(TestContext.Current.CancellationToken);

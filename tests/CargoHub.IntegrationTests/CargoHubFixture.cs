@@ -19,28 +19,29 @@ public class CargoHubFixture : IAsyncLifetime
 
         using var listener = new TcpListener(
             System.Net.IPAddress.Loopback, 0);
-        
+
         listener.Start();
         var port = ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
         listener.Stop();
 
         var url = $"http://127.0.0.1:{port}";
-        
+
         var envPath = Path.GetFullPath(
             Path.Combine(AppContext.BaseDirectory, "../../../../../.env"));
 
         if (File.Exists(envPath))
             Env.Load(envPath);
-        
+
         var connectionString = Environment.GetEnvironmentVariable("TEST_DATABASE_CONNECTION")
                                ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
                                ?? throw new InvalidOperationException("TEST_DATABASE_CONNECTION is not configured.");
 
         var start = new ProcessStartInfo("dotnet")
         {
-            WorkingDirectory = Path.GetDirectoryName(path)!, UseShellExecute = false
+            WorkingDirectory = Path.GetDirectoryName(path)!,
+            UseShellExecute = false
         };
-        
+
         start.ArgumentList.Add("run");
         start.ArgumentList.Add("--project");
         start.ArgumentList.Add(path);
@@ -78,7 +79,7 @@ public class CargoHubFixture : IAsyncLifetime
 
         if (_apiProcess is not null)
         {
-            if(!_apiProcess.HasExited) _apiProcess.Kill();
+            if (!_apiProcess.HasExited) _apiProcess.Kill();
 
             await _apiProcess.WaitForExitAsync();
             _apiProcess.Dispose();
