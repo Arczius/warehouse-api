@@ -1,5 +1,7 @@
 ﻿namespace CargoHub.Data;
 
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Security;
 using Models.Auth;
 using Models.Orders;
 using Models.Warehouses;
@@ -37,6 +39,38 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<ApiEnd>()
             .HasIndex(e => e.Name)
             .IsUnique(true);
+
+        modelBuilder.Entity<User>()
+            .Property(user => user.ApiKey)
+            .HasConversion(key => ApiKeyHasher.Hash(key), hash => hash);
+
+        modelBuilder.Entity<Access>()
+            .Property(access => access.UserId)
+            .HasConversion(key => ApiKeyHasher.Hash(key), hash => hash);
+
+        var encryptedText = new ValueConverter<string, string>(
+            plainText => DataEncryptor.Encrypt(plainText),
+            encrypted => DataEncryptor.Decrypt(encrypted));
+
+        modelBuilder.Entity<Client>(client =>
+        {
+            client.Property(c => c.ContactName).HasConversion(encryptedText);
+            client.Property(c => c.ContactEmail).HasConversion(encryptedText);
+            client.Property(c => c.ContactPhone).HasConversion(encryptedText);
+        });
+
+        modelBuilder.Entity<Supplier>(supplier =>
+        {
+            supplier.Property(s => s.ContactName).HasConversion(encryptedText);
+            supplier.Property(s => s.ContactPhone).HasConversion(encryptedText);
+        });
+
+        modelBuilder.Entity<Warehouse>(warehouse =>
+        {
+            warehouse.Property(w => w.ContactName).HasConversion(encryptedText);
+            warehouse.Property(w => w.ContactEmail).HasConversion(encryptedText);
+            warehouse.Property(w => w.ContactPhone).HasConversion(encryptedText);
+        });
     }
 
 }
