@@ -25,6 +25,7 @@ jobs:
     env:
       TEST_DATABASE_CONNECTION: "Host=localhost;Port=5432;Database=cargohub_test;Username=postgres;Password=ci_test_password"
       DATA_ENCRYPTION_KEY: ${{ secrets.TEST_DATA_ENCRYPTION_KEY }}
+      TEST_API_KEY: ${{ secrets.TEST_API_KEY }}
     steps:
       - uses: actions/checkout@v6
       - run: dotnet test CargoHub.slnx

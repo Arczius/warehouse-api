@@ -44,6 +44,10 @@ public class Program
         {
             await RunSeeder();
         }
+        else
+        {
+            await RunTestSeeder();
+        }
 
         ImplementOpenApi(s_app);
 
@@ -97,5 +101,20 @@ public class Program
             .GetRequiredService<AppDbContext>();
 
         await JsonSeeder.SeedAsync(db, Path.Combine(AppContext.BaseDirectory, "JsonData"));
+    }
+
+    private static async Task RunTestSeeder()
+    {
+        if (s_app == null)
+        {
+            return;
+        }
+        var scope = s_app.Services.CreateScope();
+        var db = scope.ServiceProvider
+            .GetRequiredService<AppDbContext>();
+
+        var testApiKey = s_builder.Configuration["TEST_API_KEY"]
+                         ?? throw new InvalidOperationException("TEST_API_KEY is not configured");
+        await TestSeeder.SeedAsync(db, testApiKey);
     }
 }

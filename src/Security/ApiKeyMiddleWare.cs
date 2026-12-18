@@ -1,6 +1,7 @@
 ﻿namespace CargoHub.Security;
 
 using Services.Access;
+using Microsoft.Extensions.Primitives;
 
 public class ApiKeyMiddleware
 {
@@ -23,6 +24,9 @@ public class ApiKeyMiddleware
         }
 
         context.Request.Headers.TryGetValue("api", out var key);
+
+        Console.WriteLine($"API key header received: {!StringValues.IsNullOrEmpty(key)}");
+        Console.WriteLine($"API key length: {key.ToString().Length}");
         var result = await accessService.CheckAsync(key, segments[2], context.Request.Method);
 
         if (result == AccessResult.Unauthorized)
