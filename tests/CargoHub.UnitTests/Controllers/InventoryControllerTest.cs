@@ -121,4 +121,31 @@ public class InventoryControllerTest
         // Assert
         Assert.IsType<NotFoundResult>(result);
     }
+
+    [Fact]
+    public async Task Delete_ExistingKey_ReturnsNoContent()
+    {
+        // Arrange
+        _service.Setup(s => s.DeleteAsync(1, 2)).ReturnsAsync(true);
+
+        // Act
+        var result = await _controller.Delete(1, 2);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+        _service.Verify(s => s.DeleteAsync(1, 2), Times.Once);
+    }
+
+    [Fact]
+    public async Task Delete_UnknownKey_ReturnsNotFound()
+    {
+        // Arrange
+        _service.Setup(s => s.DeleteAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync(false);
+
+        // Act
+        var result = await _controller.Delete(99, 99);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
 }

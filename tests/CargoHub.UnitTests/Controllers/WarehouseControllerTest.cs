@@ -116,4 +116,31 @@ public class WarehouseControllerTest
         // Assert
         Assert.IsType<NotFoundResult>(result);
     }
+
+    [Fact]
+    public async Task Delete_ExistingId_ReturnsNoContent()
+    {
+        // Arrange
+        _service.Setup(s => s.DeleteAsync(1)).ReturnsAsync(true);
+
+        // Act
+        var result = await _controller.Delete(1);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+        _service.Verify(s => s.DeleteAsync(1), Times.Once);
+    }
+
+    [Fact]
+    public async Task Delete_UnknownId_ReturnsNotFound()
+    {
+        // Arrange
+        _service.Setup(s => s.DeleteAsync(It.IsAny<int>())).ReturnsAsync(false);
+
+        // Act
+        var result = await _controller.Delete(99);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
 }
