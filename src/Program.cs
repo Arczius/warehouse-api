@@ -40,7 +40,10 @@ public class Program
         s_builder.Services.AddScoped<IAccessService, AccessService>();
         s_app = s_builder.Build();
         await RunMigrations();
-        await RunSeeder();
+        if (!s_app.Environment.IsEnvironment("Testing"))
+        {
+            await RunSeeder();
+        }
 
         ImplementOpenApi(s_app);
 

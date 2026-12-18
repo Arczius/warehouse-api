@@ -6,6 +6,25 @@ on:
 jobs:
   Lint-The-Project:
     runs-on: ubuntu-latest
+    
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+          POSTGRES_DB: cargohub_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d cargohub_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      
+    env:
+      TEST_DATABASE_CONNECTION: "Host=localhost;Port=5432;Database=cargohub_test;Username=postgres;Password=ci_test_password"
+      DATA_ENCRYPTION_KEY: ${{ secrets.TEST_DATA_ENCRYPTION_KEY }}
     steps:
       - uses: actions/checkout@v6
       - run: dotnet test CargoHub.slnx
