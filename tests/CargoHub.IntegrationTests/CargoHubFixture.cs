@@ -48,7 +48,7 @@ public class CargoHubFixture : IAsyncLifetime
         start.ArgumentList.Add("--no-launch-profile");
 
         start.Environment["ASPNETCORE_URLS"] = url;
-        start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
+        start.Environment["ASPNETCORE_ENVIRONMENT"] = "Testing";
         start.Environment["ConnectionStrings__DefaultConnection"] = connectionString;
 
         _apiProcess = Process.Start(start)!;
