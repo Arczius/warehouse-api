@@ -88,4 +88,32 @@ public class ItemLineControllerTest
         Assert.Same(created, createdAt.Value);
         _service.Verify(s => s.CreateAsync(input), Times.Once);
     }
+
+    [Fact]
+    public async Task Update_ExistingId_ReturnsNoContent()
+    {
+        // Arrange
+        var input = new UpdateItemLineDTO();
+        _service.Setup(s => s.UpdateAsync(1, input)).ReturnsAsync(new ItemLineDTO { Id = 1 });
+
+        // Act
+        var result = await _controller.Update(1, input);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+        _service.Verify(s => s.UpdateAsync(1, input), Times.Once);
+    }
+
+    [Fact]
+    public async Task Update_UnknownId_ReturnsNotFound()
+    {
+        // Arrange
+        _service.Setup(s => s.UpdateAsync(It.IsAny<int>(), It.IsAny<UpdateItemLineDTO>())).ReturnsAsync((ItemLineDTO?)null);
+
+        // Act
+        var result = await _controller.Update(99, new UpdateItemLineDTO());
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
 }

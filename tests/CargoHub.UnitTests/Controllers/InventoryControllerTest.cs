@@ -93,4 +93,32 @@ public class InventoryControllerTest
         Assert.Same(created, createdAt.Value);
         _service.Verify(s => s.CreateAsync(input), Times.Once);
     }
+
+    [Fact]
+    public async Task Update_ExistingKey_ReturnsNoContent()
+    {
+        // Arrange
+        var input = new UpdateInventoryDTO();
+        _service.Setup(s => s.UpdateAsync(1, 2, input)).ReturnsAsync(new InventoryDTO { ItemId = 1, LocationId = 2 });
+
+        // Act
+        var result = await _controller.Update(1, 2, input);
+
+        // Assert
+        Assert.IsType<NoContentResult>(result);
+        _service.Verify(s => s.UpdateAsync(1, 2, input), Times.Once);
+    }
+
+    [Fact]
+    public async Task Update_UnknownKey_ReturnsNotFound()
+    {
+        // Arrange
+        _service.Setup(s => s.UpdateAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<UpdateInventoryDTO>())).ReturnsAsync((InventoryDTO?)null);
+
+        // Act
+        var result = await _controller.Update(99, 99, new UpdateInventoryDTO());
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result);
+    }
 }
