@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: postgres-warehouse-api
+    environment:
+      POSTGRES_DB: ${DB_NAME:-warehouse}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secret}
+      POSTGRES_USER: ${DB_USERNAME:-john}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-john} -d ${DB_NAME:-warehouse}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  warehouse-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: warehouse-api
+    ports:
+      - "${API_PORT:-8080}:8080"
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=db;Port=${DB_PORT:-5432};Database=${DB_NAME};Username=${DB_USERNAME:-john};Password=${DB_PASSWORD:-secret}"
+      ASPNETCORE_ENVIRONMENT: ${ASP_ENVIRONMENT:-Development}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY:-Development}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "wget", "-qO-", "http://localhost:8080/health" ]
+      interval: 5s
+      timeout: 3s
+      retries: 120
+      start_period: 20s
+
+volumes:
+  postgres_data:
