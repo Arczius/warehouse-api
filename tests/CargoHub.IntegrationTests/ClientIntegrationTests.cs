@@ -6,7 +6,8 @@ using Dtos.Clients;
 using Xunit;
 
 
-public class ClientIntegrationTests : IClassFixture<CargoHubFixture>
+[Collection("Integration Tests")]
+public class ClientIntegrationTests
 {
     private readonly HttpClient _client;
 

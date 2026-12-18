@@ -5,8 +5,8 @@ using System.Net.Http.Json;
 using Dtos.Suppliers;
 using Xunit;
 
-
-public class SupplierIntegrationTests : IClassFixture<CargoHubFixture>
+[Collection("Integration Tests")]
+public class SupplierIntegrationTests
 {
     private readonly HttpClient _client;
 
