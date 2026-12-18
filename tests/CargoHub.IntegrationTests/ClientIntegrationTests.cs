@@ -37,6 +37,8 @@ public class ClientIntegrationTests : IClassFixture<CargoHubFixture>
         Assert.NotNull(created);
         Assert.Equal(dto.Name, created.Name);
 
-        var get = await _client.GetAsync($"/api/v2/Clients/{created.Id}", TestContext.Current.CancellationToken);
+        var get = await _client.GetFromJsonAsync<ClientDTO>($"/api/v2/Clients/{created.Id}", TestContext.Current.CancellationToken);
+
+        Assert.Equivalent(dto, get);
     }
 }
