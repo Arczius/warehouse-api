@@ -1,4 +1,6 @@
-﻿namespace CargoHub;
+﻿using CargoHub.Security;
+
+namespace CargoHub;
 
 using Data;
 using Seeder;
@@ -10,6 +12,7 @@ using CargoHub.Services.Shipments;
 using CargoHub.Services.Suppliers;
 using CargoHub.Services.Transfers;
 using CargoHub.Services.Warehouses;
+using Services.Access;
 
 public class Program
 {
@@ -34,6 +37,7 @@ public class Program
         s_builder.Services.AddScoped<IInventoryService, InventoryService>();
         s_builder.Services.AddScoped<ILocationService, LocationService>();
         s_builder.Services.AddScoped<IWarehouseService, WarehouseService>();
+        s_builder.Services.AddScoped<IAccessService, AccessService>();
         s_app = s_builder.Build();
         await RunMigrations();
         await RunSeeder();
@@ -41,6 +45,8 @@ public class Program
         ImplementOpenApi(s_app);
 
         s_app.UseHttpsRedirection();
+
+        s_app.UseMiddleware<ApiKeyMiddleware>();
 
         s_app.MapGet("/health", () => Results.Ok());
 
