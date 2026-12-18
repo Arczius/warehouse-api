@@ -55,6 +55,11 @@ public class CargoHubFixture : IAsyncLifetime
         _apiProcess = Process.Start(start)!;
         Client = new HttpClient { BaseAddress = new Uri(url) };
 
+        var testApiKey = Environment.GetEnvironmentVariable("TEST_API_KEY")
+                         ?? throw new InvalidOperationException("TEST_API_KEY is not configured.");
+
+        Client.DefaultRequestHeaders.Add("api", testApiKey);
+
         using var timeout = new CancellationTokenSource(90000);
 
         while (!timeout.IsCancellationRequested)
