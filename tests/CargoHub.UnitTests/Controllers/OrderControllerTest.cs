@@ -69,4 +69,23 @@ public class OrderControllerTest
         // Assert
         Assert.IsType<NotFoundResult>(result.Result);
     }
+
+    [Fact]
+    public async Task Create_ReturnsCreatedAtGetById()
+    {
+        // Arrange
+        var input = new CreateOrderDTO();
+        var created = new OrderDTO { Id = 5 };
+        _service.Setup(s => s.CreateAsync(input)).ReturnsAsync(created);
+
+        // Act
+        var result = await _controller.Create(input);
+
+        // Assert
+        var createdAt = Assert.IsType<CreatedAtActionResult>(result.Result);
+        Assert.Equal(nameof(OrderController.GetById), createdAt.ActionName);
+        Assert.Equal(5, createdAt.RouteValues!["id"]);
+        Assert.Same(created, createdAt.Value);
+        _service.Verify(s => s.CreateAsync(input), Times.Once);
+    }
 }
