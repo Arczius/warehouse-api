@@ -1,0 +1,76 @@
+﻿namespace CargoHub.UnitTests.Controllers;
+
+using CargoHub.Controllers;
+using CargoHub.Dtos.Warehouses;
+using CargoHub.Services.Warehouses;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+
+public class InventoryControllerTest
+{
+    private readonly Mock<IInventoryService> _service = new();
+    private readonly InventoryController _controller;
+
+    public InventoryControllerTest() => _controller = new InventoryController(_service.Object);
+
+    [Fact]
+    public async Task GetAll_ReturnsOkWithAllInventories()
+    {
+        // Arrange
+        var all = new List<InventoryDTO>
+        {
+            new() { ItemId = 1, LocationId = 1 },
+            new() { ItemId = 2, LocationId = 1 },
+        };
+        _service.Setup(s => s.GetAllAsync()).ReturnsAsync(all);
+
+        // Act
+        var result = await _controller.GetAll();
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Same(all, ok.Value);
+    }
+
+    [Fact]
+    public async Task GetAll_NoData_ReturnsOkWithEmptyList()
+    {
+        // Arrange
+        _service.Setup(s => s.GetAllAsync()).ReturnsAsync([]);
+
+        // Act
+        var result = await _controller.GetAll();
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Empty(Assert.IsType<List<InventoryDTO>>(ok.Value));
+    }
+
+    [Fact]
+    public async Task GetById_ExistingKey_ReturnsOkWithInventory()
+    {
+        // Arrange
+        var dto = new InventoryDTO { ItemId = 1, LocationId = 2 };
+        _service.Setup(s => s.GetByIdAsync(1, 2)).ReturnsAsync(dto);
+
+        // Act
+        var result = await _controller.GetById(1, 2);
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Same(dto, ok.Value);
+    }
+
+    [Fact]
+    public async Task GetById_UnknownKey_ReturnsNotFound()
+    {
+        // Arrange
+        _service.Setup(s => s.GetByIdAsync(It.IsAny<int>(), It.IsAny<int>())).ReturnsAsync((InventoryDTO?)null);
+
+        // Act
+        var result = await _controller.GetById(99, 99);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result.Result);
+    }
+}

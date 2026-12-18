@@ -1,0 +1,72 @@
+﻿namespace CargoHub.UnitTests.Controllers;
+
+using CargoHub.Controllers;
+using CargoHub.Dtos.Suppliers;
+using CargoHub.Services.Suppliers;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+
+public class SupplierControllerTest
+{
+    private readonly Mock<ISupplierService> _service = new();
+    private readonly SupplierController _controller;
+
+    public SupplierControllerTest() => _controller = new SupplierController(_service.Object);
+
+    [Fact]
+    public async Task GetAll_ReturnsOkWithAllSuppliers()
+    {
+        // Arrange
+        var all = new List<SupplierDTO> { new() { Id = 1 }, new() { Id = 2 } };
+        _service.Setup(s => s.GetAllAsync()).ReturnsAsync(all);
+
+        // Act
+        var result = await _controller.GetAll();
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Same(all, ok.Value);
+    }
+
+    [Fact]
+    public async Task GetAll_NoData_ReturnsOkWithEmptyList()
+    {
+        // Arrange
+        _service.Setup(s => s.GetAllAsync()).ReturnsAsync([]);
+
+        // Act
+        var result = await _controller.GetAll();
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Empty(Assert.IsType<List<SupplierDTO>>(ok.Value));
+    }
+
+    [Fact]
+    public async Task GetById_ExistingId_ReturnsOkWithSupplier()
+    {
+        // Arrange
+        var dto = new SupplierDTO { Id = 1 };
+        _service.Setup(s => s.GetByIdAsync(1)).ReturnsAsync(dto);
+
+        // Act
+        var result = await _controller.GetById(1);
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result.Result);
+        Assert.Same(dto, ok.Value);
+    }
+
+    [Fact]
+    public async Task GetById_UnknownId_ReturnsNotFound()
+    {
+        // Arrange
+        _service.Setup(s => s.GetByIdAsync(It.IsAny<int>())).ReturnsAsync((SupplierDTO?)null);
+
+        // Act
+        var result = await _controller.GetById(99);
+
+        // Assert
+        Assert.IsType<NotFoundResult>(result.Result);
+    }
+}
